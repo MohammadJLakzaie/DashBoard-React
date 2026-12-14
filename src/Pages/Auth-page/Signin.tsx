@@ -1,37 +1,33 @@
+import { useState, type FormEvent } from "react";
 import Buttons from "../../Components/buttons.tsx";
 import Inputs from "../../Components/Inputs";
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
 import ErrorSuccess from "../../Components/ErrorSuccess";
+import { useNavigate } from "react-router-dom";
+import { signIn } from "../../Utils/auth";
 
 export default function Signin() {
-  // fake user and password
-  const fakeUser = {
-    email: "admin@gmail.com",
-    password: "123456",
-  };
-
-  //usestate for username and password
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [status, setStatus] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  //user and password validation
-  const signInValidation = () => {
-    if (
-      // if true , navigate to dashboard and set user to loggedIn
-      email === fakeUser.email &&
-      password === fakeUser.password
-    ) {
-      navigate("/app");
-      localStorage.setItem("isLoggedIn", "true");
-    } else {
-      // if false , return an alert
-      setStatus(false);
+  const navigate = useNavigate();
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      await signIn(email, password);
+      navigate("/app/home");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "خطای ناشناخته");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const navigate = useNavigate();
   return (
     <div className="w-full max-w-md bg-white/75 rounded-2xl lg:mx-60 shadow-card overflow-hidden transition-all duration-300 hover:shadow-2xl">
       <div className="px-4 py-6 sm:px-8 sm:py-10">
@@ -65,59 +61,49 @@ export default function Signin() {
         </div>
 
         {/* Form */}
-        <form id="signinForm" className="space-y-6" method="POST">
+        <form id="signinForm" className="space-y-6" onSubmit={handleSubmit}>
           <Inputs
+            id="email"
+            name="email"
             type="text"
-            placeholder="نام کاربری خود راوارد کنید "
-            label="نام کاربری "
+            placeholder="ایمیل خود را وارد کنید"
+            label="ایمیل"
+            autoComplete="username"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(event) => setEmail(event.target.value)}
           />
           <Inputs
+            id="password"
+            name="password"
             type="password"
             placeholder="••••••••"
             label="پسورد"
+            autoComplete="current-password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(event) => setPassword(event.target.value)}
           />
 
-          <div className="flex justify-end items-center gap-3">
-            <label
-              htmlFor="remember-me"
-              className="text-sm font-medium text-gray-700 cursor-pointer select-none"
-            >
-              من را به یاد بسپار
-            </label>
-
-            <input
-              id="remember-me"
-              name="remember_me"
-              type="checkbox"
-              className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 transition cursor-pointer"
+          {error && (
+            <ErrorSuccess
+              message={error}
+              color="bg-red-50 border border-red-300 text-red-700"
             />
-          </div>
-          {/* button from Components*/}
+          )}
+
           <Buttons
-            onClick={() => signInValidation()}
             name="ورود"
             width="w-full"
             color="text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500"
-            type="button"
+            type="submit"
+            disabled={loading}
           />
           <Buttons
-            onClick={() => navigate("/signup")}
             name="اکانت ندارید؟ ثبت نام کنید"
             width="w-full"
-            color="text-black bg-indigo-100 hover:ring-sky-300 focus:ring-sky-300 "
+            color="text-black bg-indigo-100 hover:ring-sky-300 focus:ring-sky-300"
+            onClick={() => navigate("/signup")}
           />
         </form>
-        <br />
-        {!status && (
-          <ErrorSuccess
-            message="نام کاربری یا رمز عبور اشتباه است "
-            color="bg-red-50 border border-red-300 text-red-700"
-          />
-        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-// src/Pages/Dashbord-page/NotFound.tsx
+// src/Pages/Dashboard-page/NotFound.tsx
 import { useNavigate } from "react-router-dom";
 import Buttons from "../../Components/buttons.tsx";
 

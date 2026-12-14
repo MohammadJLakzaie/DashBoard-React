@@ -1,11 +1,12 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import AuthLayout from "../Layout/AuthLayout";
-import Dashboard from "../Layout/Dashbord";
-import Home from "../Pages/Dashbord-page/Home";
-import Profile from "../Pages/Dashbord-page/Profile";
+import Dashboard from "../Layout/Dashboard";
+import Home from "../Pages/Dashboard-page/Home";
+import Profile from "../Pages/Dashboard-page/Profile";
+import About from "../Pages/Dashboard-page/About";
 import Signin from "../Pages/Auth-page/Signin";
 import Signup from "../Pages/Auth-page/Signup";
-import NotFound from "../Pages/Dashbord-page/NotFound";
+import NotFound from "../Pages/Dashboard-page/NotFound";
 import ProtectedRoute from "../Components/ProtectedRoute";
 
 export const router = createBrowserRouter([
@@ -41,6 +42,10 @@ export const router = createBrowserRouter([
           {
             path: "profile",
             element: <Profile />,
+          },
+          {
+            path: "about",
+            element: <About />,
           },
         ],
       },

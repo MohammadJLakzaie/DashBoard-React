@@ -1,8 +1,40 @@
+import { useState, type FormEvent } from "react";
 import Buttons from "../../Components/buttons.tsx";
 import Inputs from "../../Components/Inputs";
+import ErrorSuccess from "../../Components/ErrorSuccess";
 import { useNavigate } from "react-router-dom";
+import { signUp } from "../../Utils/auth";
+
 export default function Signup() {
   const navigate = useNavigate();
+
+  const [firstName, setFirstName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+
+    if (password !== confirmPassword) {
+      setError("تکرار رمز عبور با رمز عبور یکسان نیست");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await signUp({ firstName, email, password });
+      navigate("/app/home");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "خطای ناشناخته");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="w-full max-w-md bg-white/75 rounded-2xl lg:mx-60 shadow-card overflow-hidden transition-all duration-300 hover:shadow-2xl">
@@ -37,39 +69,72 @@ export default function Signup() {
         </div>
 
         {/* Form */}
-        <form id="signinForm" className="space-y-6" method="POST">
+        <form id="signupForm" className="space-y-6" onSubmit={handleSubmit}>
           <Inputs
+            id="firstName"
+            name="firstName"
             type="text"
-            placeholder="نام کاربری خود راوارد کنید"
-            label="نام کاربری "
+            placeholder="نام کاربری خود را وارد کنید"
+            label="نام کاربری"
+            autoComplete="username"
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
           />
-          <Inputs type="password" placeholder="••••••••" label="پسورد" />
-          <Inputs type="password" placeholder="••••••••" label="تایید پسورد" />
+          <Inputs
+            id="email"
+            name="email"
+            type="email"
+            placeholder="ایمیل خود را وارد کنید"
+            label="ایمیل"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+          <Inputs
+            id="password"
+            name="password"
+            type="password"
+            placeholder="••••••••"
+            label="پسورد"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <Inputs
+            id="confirmPassword"
+            name="confirmPassword"
+            type="password"
+            placeholder="••••••••"
+            label="تایید پسورد"
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+          />
 
-          <div className="flex justify-end items-center gap-3">
-            <label
-              htmlFor="remember-me"
-              className="text-sm font-medium text-gray-700 cursor-pointer select-none"
-            >
-              من را به یاد بسپار
-            </label>
-
-            <input
-              id="remember-me"
-              name="remember_me"
-              type="checkbox"
-              className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 transition cursor-pointer"
+          {error && (
+            <ErrorSuccess
+              message={error}
+              color="bg-red-50 border border-red-300 text-red-700"
             />
-          </div>
-          {/* button from Components*/}
+          )}
+
           <Buttons
-            type="submit"
-            onClick={() => navigate("/")}
             name="ثبت نام کنید"
             width="w-full"
             color="text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500"
+            type="submit"
+            disabled={loading}
           />
         </form>
+
+        <div className="mt-4">
+          <Buttons
+            name="حساب دارید؟ وارد شوید"
+            width="w-full"
+            color="text-black bg-indigo-100 hover:ring-sky-300 focus:ring-sky-300"
+            onClick={() => navigate("/")}
+          />
+        </div>
       </div>
     </div>
   );

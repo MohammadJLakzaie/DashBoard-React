@@ -1,23 +1,25 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import Buttons from "./buttons.tsx";
-import { NavLink } from "react-router-dom";
-const NAV_ITEMS = ["داشبورد", "جریان داده", "تحلیل ها", "کاربران"];
+import { signOut } from "../Utils/auth";
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `flex items-center justify-start gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors ${
+    isActive
+      ? "text-white bg-white/15 font-medium"
+      : "text-indigo-200 hover:text-white hover:bg-white/10"
+  }`;
 
 export default function Navbar() {
-  const [active, setActive] = useState("Dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const handleClick = (item: string) => {
-    setActive(item);
-    setMenuOpen(false); // close menu after click on mobile
-  };
-
   const navigate = useNavigate();
-  const HandleExit = () => {
+
+  const handleExit = () => {
+    signOut();
     navigate("/");
-    localStorage.setItem("isLoggedIn", "false");
   };
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <nav className="bg-indigo-600 shadow-lg w-full">
@@ -33,74 +35,61 @@ export default function Navbar() {
 
         {/* Right side icons + hamburger */}
         <div className="flex items-center gap-1">
-          {/* Simple icon buttons */}
-          <button className="p-2 rounded text-indigo-200 hover:text-white hover:bg-white/10">
+          <button
+            type="button"
+            aria-label="جستجو"
+            className="p-2 rounded text-indigo-200 hover:text-white hover:bg-white/10"
+          >
             🔍
           </button>
-          <button className="p-2 rounded text-indigo-200 hover:text-white hover:bg-white/10">
+          <button
+            type="button"
+            aria-label="اشتراک‌گذاری"
+            className="p-2 rounded text-indigo-200 hover:text-white hover:bg-white/10"
+          >
             📤
           </button>
           <Buttons
-            name={"خروج"}
-            width={"shrink-0"}
-            onClick={() => HandleExit()}
-            color={
-              "mb-2 border-red-200 bg-indigo-600 px-4 py-2 text-sm font-medium text-black-600 hover:bg-red-700 "
-            }
+            name="خروج"
+            width="shrink-0"
+            onClick={handleExit}
+            aria-label="خروج از حساب"
+            color="mb-2 border-red-200 bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
           />
 
           {/* Hamburger button - visible only on mobile */}
           <button
-            onClick={() => setMenuOpen(!menuOpen)}
+            type="button"
+            onClick={() => setMenuOpen((previous) => !previous)}
+            aria-label={menuOpen ? "بستن منو" : "باز کردن منو"}
+            aria-expanded={menuOpen}
             className="sm:hidden p-2 rounded text-indigo-200 hover:text-white hover:bg-white/10"
           >
-            {/* Simple hamburger icon (☰) or X when open */}
             {menuOpen ? "✖" : "☰"}
           </button>
-          {/* this button will open sidebar */}
         </div>
       </div>
 
-      {/* Mobile dropdown menu - only shown when menuOpen is true */}
+      {/* Mobile dropdown menu */}
       {menuOpen && (
         <div className="sm:hidden border-t flex flex-col justify-center border-indigo-500 bg-indigo-600">
           <ul className="flex flex-col px-4 py-2 gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item}>
-                <button
-                  onClick={() => handleClick(item)}
-                  className={`w-full text-left px-3 py-2.5 text-sm rounded transition-colors duration-150 ${
-                    active === item
-                      ? "text-white font-bold bg-white/10"
-                      : "text-indigo-200 hover:text-white hover:bg-white/10"
-                  }`}
-                >
-                  {item}
-                </button>
-              </li>
-            ))}
+            <li>
+              <NavLink to="home" className={linkClass} onClick={closeMenu}>
+                خانه
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/app/profile" className={linkClass} onClick={closeMenu}>
+                پروفایل
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/app/about" className={linkClass} onClick={closeMenu}>
+                درباره ما
+              </NavLink>
+            </li>
           </ul>
-          <div>
-            <ul className="flex flex-col px-4 py-2 gap-1">
-              <li>
-                <NavLink
-                  to="home"
-                  className={`flex items-center justify-start gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors text-indigo-200 `}
-                >
-                  خانه
-                </NavLink>
-              </li>
-
-              <li>
-                <NavLink
-                  to="/app/profile"
-                  className="flex items-center justify-start gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors text-indigo-200"
-                >
-                  پروفایل
-                </NavLink>
-              </li>
-            </ul>
-          </div>
         </div>
       )}
     </nav>

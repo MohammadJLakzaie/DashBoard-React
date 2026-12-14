@@ -14,3 +14,14 @@
 .animate-fade-in {
   animation: fade-in 0.35s ease-out;
 }
+
+/* Custom utility classes used across the auth pages and inputs. */
+.shadow-card {
+  box-shadow:
+    0 10px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+.transition-smooth {
+  transition: all 0.2s ease;
+}
